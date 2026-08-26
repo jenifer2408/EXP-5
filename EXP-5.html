@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CarePulse | Healthcare & Appointment Booking System</title>
+
+<style>
+body{
+    background:#eaf6ff;
+    color:#003366;
+    font-family:Arial,sans-serif;
+    margin:20px;
+}
+
+h1,h2{
+    color:darkred;
+}
+
+header{
+    text-align:center;
+}
+
+.container{
+    width:85%;
+    margin:auto;
+    text-align:center;
+}
+
+.box{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:10px;
+    box-shadow:0 0 8px gray;
+}
+
+.dept button,.doctor button,#appointmentForm button{
+    padding:10px 20px;
+    margin:8px;
+    background:#1976d2;
+    color:white;
+    border:0;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.doctor{
+    display:inline-block;
+    width:250px;
+    margin:10px;
+    padding:15px;
+    background:#f4faff;
+    border:1px solid #b5d9f5;
+    border-radius:10px;
+    vertical-align:top;
+}
+
+#departmentPage,#appointmentForm{
+    display:none;
+}
+
+input,select,textarea{
+    padding:9px;
+    margin:7px;
+}
+
+footer{
+    background:#0d47a1;
+    color:white;
+    text-align:center;
+    padding:15px;
+    margin-top:30px;
+}
+</style>
+
+</head>
+
+<body onload="welcome()">
+
+<!-- Header -->
+<header>
+
+<h1 id="title">CarePulse</h1>
+
+<p><b>Healthcare & Appointment Booking System</b></p>
+
+<p>
+Welcome to CarePulse. Find the right doctor, explore departments,
+and book your appointment easily.
+</p>
+
+</header>
+
+<hr>
+
+<div class="container">
+
+<!-- Department Selection -->
+<div id="homePage" class="box">
+
+<h2>Our Departments</h2>
+
+<p>
+<b>Click on a department name to view its doctors and their details.</b>
+</p>
+
+<div class="dept">
+
+<button onclick="showDepartment('Cardiology')">
+Cardiology
+</button>
+
+<button onclick="showDepartment('Dermatology')">
+Dermatology
+</button>
+
+<button onclick="showDepartment('Orthopedics')">
+Orthopedics
+</button>
+
+<button onclick="showDepartment('Pediatrics')">
+Pediatrics
+</button>
+
+</div>
+
+</div>
+
+<!-- Department Details -->
+<div id="departmentPage">
+
+<div class="box">
+
+<h2 id="deptName"></h2>
+
+<p id="deptDetails"></p>
+
+</div>
+
+<h2>Available Doctors</h2>
+
+<p>
+Click <b>Book Appointment</b> under your preferred doctor
+to schedule a consultation.
+</p>
+
+<div id="doctors"></div>
+
+<br>
+
+<button onclick="goBack()">Back to Departments</button>
+
+</div>
+
+
+<!-- Hospital Image -->
+<div class="box">
+
+<h2>Quality Healthcare</h2>
+
+<img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800"
+width="400"
+alt="Hospital"
+onmouseover="imageOver()"
+onmouseout="imageOut()">
+
+<p id="imageMsg">
+Book appointments with experienced doctors and access quality healthcare services.
+CAREPULSE provides expert consultation and modern healthcare facilities.
+</p>
+
+</div>
+
+
+<!-- Appointment Form -->
+<div id="appointmentForm" class="box">
+
+<h2>Book Appointment</h2>
+
+<p id="selectedDoctor"></p>
+
+<form onsubmit="confirmAppointment(event)">
+
+<label>Name:</label><br>
+<input type="text" id="patientName" required><br>
+
+<label>Age:</label><br>
+<input type="number" id="age" required><br>
+
+<label>Gender:</label><br>
+<select id="gender" required>
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+<br>
+
+<label>Date of Birth:</label><br>
+<input type="date" id="dob" required><br>
+
+<label>Symptoms:</label><br>
+<textarea id="symptoms" rows="4" cols="30"
+placeholder="Enter your symptoms"></textarea>
+<br>
+
+<label>Appointment Date:</label><br>
+<input type="date" id="appDate" required><br>
+
+<label>Appointment Time:</label><br>
+<input type="time" id="appTime" required><br>
+
+<button type="submit">Confirm Appointment</button>
+
+</form>
+
+<p id="confirmation"></p>
+
+</div>
+
+</div>
+
+
+<!-- Footer -->
+<footer>
+
+<p>
+© 2026 CarePulse | Healthcare & Appointment Booking System
+</p>
+
+<p>
+Chennai | +91 9876543210 | carepulse@gmail.com
+</p>
+
+</footer>
+
+
+<script>
+var title = document.getElementById("title");
+title.style.textShadow = "2px 2px 4px gray";
+
+var para = document.getElementsByTagName("p");
+para[0].style.fontWeight = "bold";
+
+var doctors = document.getElementsByClassName("doctor");
+
+var buttons = document.querySelectorAll(".dept button");
+
+function welcome(){
+    alert("Welcome to CarePulse!");
+}
+
+function imageOver(){
+    document.getElementById("imageMsg").innerHTML =
+    "CarePulse provides trusted healthcare services.";
+}
+
+function imageOut(){
+    document.getElementById("imageMsg").innerHTML =
+    "Our hospital provides expert consultation and modern healthcare facilities.";
+}
+
+function showDepartment(dept){
+
+    document.getElementById("homePage").style.display="none";
+
+    document.getElementById("departmentPage").style.display="block";
+
+    document.getElementById("deptName").innerHTML =
+    dept + " Department";
+
+    document.getElementById("deptDetails").innerHTML =
+    "Our " + dept +
+    " department provides expert consultation and treatment by experienced doctors.";
+
+    var doctorList="";
+
+    if(dept=="Cardiology"){
+
+        doctorList =
+        doctor("Dr. Shyam","Cardiologist",
+        "10 AM - 2 PM",
+        "Specialist in heart and cardiovascular care.") +
+
+        doctor("Dr. Arun","Cardiologist",
+        "2 PM - 6 PM",
+        "Expert in heart diagnosis and treatment.") +
+
+        doctor("Dr. Meera","Cardiologist",
+        "9 AM - 1 PM",
+        "Experienced in preventive heart care.");
+
+    }
+
+    else if(dept=="Dermatology"){
+
+        doctorList =
+        doctor("Dr. Shilpa","Dermatologist",
+        "11 AM - 6 PM",
+        "Specialist in skin and hair care.") +
+
+        doctor("Dr. Priya","Dermatologist",
+        "9 AM - 1 PM",
+        "Expert in skin treatments.") +
+
+        doctor("Dr. Kavya","Dermatologist",
+        "2 PM - 6 PM",
+        "Specialist in cosmetic dermatology.");
+
+    }
+
+    else if(dept=="Orthopedics"){
+
+        doctorList =
+        doctor("Dr. Arjun","Orthopedic",
+        "2 PM - 6 PM",
+        "Specialist in bones and joints.") +
+
+        doctor("Dr. Rahul","Orthopedic",
+        "10 AM - 3 PM",
+        "Expert in orthopedic treatment.") +
+
+        doctor("Dr. Kiran","Orthopedic",
+        "9 AM - 1 PM",
+        "Specialist in sports injuries.");
+
+    }
+
+    else{
+        doctorList =
+        doctor("Dr. Ram","Pediatrician",
+        "9 AM - 1 PM",
+        "Specialist in child healthcare.") +
+
+        doctor("Dr. Meena","Pediatrician",
+        "2 PM - 6 PM",
+        "Expert in children's health.") +
+
+        doctor("Dr. Divya","Pediatrician",
+        "10 AM - 3 PM",
+        "Specialist in child wellness.");
+
+    }
+
+    document.getElementById("doctors").innerHTML=doctorList;
+}
+
+
+function doctor(name,dept,time,about){
+
+    return "<div class='doctor'>" +
+
+    "<h3>" + name + "</h3>" +
+
+    "<p><b>" + dept + "</b></p>" +
+
+    "<p>Available: " + time + "</p>" +
+
+    "<p>" + about + "</p>" +
+
+    "<button onclick=\"book('" + name + "')\">" +
+    "Book Appointment" +
+    "</button>" +
+
+    "</div>";
+}
+
+function book(name){
+
+    document.getElementById("appointmentForm").style.display="block";
+
+    document.getElementById("selectedDoctor").innerHTML =
+    "<b>Selected Doctor: " + name + "</b>";
+
+    document.getElementById("appointmentForm")
+    .scrollIntoView({behavior:"smooth"});
+
+}
+
+function confirmAppointment(event){
+
+    event.preventDefault();
+
+    var name=document.getElementById("patientName").value;
+
+    alert("Appointment booked successfully!");
+
+    document.getElementById("confirmation").innerHTML =
+    "Appointment confirmed for <b>" + name + "</b>.";
+}
+
+function goBack(){
+
+    document.getElementById("departmentPage").style.display="none";
+
+    document.getElementById("appointmentForm").style.display="none";
+
+    document.getElementById("homePage").style.display="block";
+
+}
+</script>
+</body>
+</html>
